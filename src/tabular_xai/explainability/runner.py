@@ -67,7 +67,7 @@ def run_explanations(predictive_run, methods=('pfi','shap','ale'), dataset_path=
                     table(rows,folder/'pfi_repetitions'); collect('pfi',summarize_pfi(rows))
                 if 'shap' in methods:
                     result=permutation_shap(space,train,test,settings['shap']['background_size'],settings['shap']['permutation_cycles'],seed)
-                    np.savez_compressed(folder/'shap_values.npz',values=result['values'],base_values=result['base_values'],predicted=result['predicted'],row_positions=np.asarray(test_pos),background_row_positions=np.asarray(train_pos)[result['background_positions']])
+                    np.savez_compressed(folder/'shap_values.npz',values=result['values'],feature_values=test.to_numpy(dtype=float),base_values=result['base_values'],predicted=result['predicted'],row_positions=np.asarray(test_pos),background_row_positions=np.asarray(train_pos)[result['background_positions']])
                     write_json(folder/'shap_metadata.json',dict(features=space.features,classes=classes,max_additivity_error=result['max_additivity_error'],seed=seed))
                     collect('shap',summarize_shap(result['values'],space.features,codes.iloc[test_pos].to_numpy()))
                 if 'ale' in methods:

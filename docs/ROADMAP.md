@@ -14,5 +14,5 @@
 | 09 | ALE | Implemented (synthetic integration; Parquet pending) |
 | 10 | Agreement and stability | Implemented (synthetic integration) |
 | 11 | Statistical analysis | Implemented (synthetic integration) |
-| 12 | Figures and tables | Planned |
-| 13 | Integration and reproducibility | Planned |
+| 12 | Figures and tables | Implemented (synthetic artifacts) |
+| 13 | Integration and reproducibility | Implemented (CSV debug integration; Parquet and full run pending) |

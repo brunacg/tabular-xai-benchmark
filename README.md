@@ -179,3 +179,14 @@ python -m tabular_xai --analyze-run results/PREDICTIVE_ID results/xai/XAI_ID
 Replace IDs with exact printed paths. The synthetic agreement configuration is debug-only. Existing completed advanced synthetic runs can also be analyzed. Analysis does not retrain or load raw data or models; it verifies source hashes and requires a single XAI run with all three methods. Output is under `results/analysis/<run-id>/`, with a new manifest. Notebooks 10 and 11 illustrate execution and inspection.
 
 Output tables: `selection_frequency.csv`, `selection_pairs.csv`, `importance_stability.csv`, `rank_agreement.csv`, `rank_stability.csv`, corresponding rank summaries, `ale_agreement.csv`, `ale_stability.csv` and corresponding summaries, `friedman.csv`, `wilcoxon_holm.csv`. Summary tables record valid and total comparisons and mean/sample SD/median/quartiles. Missing correlations are not zero. Top-k Jaccard is not a ranking correlation; inspect actual top-list sizes. ALE comparisons require shared support and preserve unavailable statuses. Friedman/Wilcoxon results are exploratory because training folds overlap; Holm is applied within each metric's gated post-hoc family. Keep all output private.
+
+## Blocks 12–13: article output and complete workflow
+
+Install `.[dev,data,preprocessing,selection,models,predictive,xai,visualization]`.
+
+```sh
+python scripts/generate_synthetic_data.py --agreement
+python -m tabular_xai --config configs/synthetic_agreement.yaml --all
+```
+
+The complete workflow writes four separate immutable runs (predictive, XAI, analysis, visualization) and a workflow manifest under `results/workflows/`. For existing runs, use `python -m tabular_xai --visualize-run PREDICTIVE_RUN XAI_RUN ANALYSIS_RUN`. Visualization validates provenance and artifact hashes, then exports PNG (300 dpi), vector PDF and CSV/LaTeX table fragments. SHAP individual displays use fold 0, and ALE plots retain native fold support. All outputs are private by default. See [private execution guide](docs/PRIVATE_EXECUTION.md) before accessing real data. `--all` does not imply the full protocol: the YAML mode determines the budget. Only the approved full configuration may be used for scientific reporting.

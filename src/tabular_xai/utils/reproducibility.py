@@ -6,7 +6,7 @@ from ..data.loader import sha256_file
 
 def environment():
     versions={}
-    for name in ('tabular-xai-benchmark','numpy','pandas','scipy','scikit-learn','xgboost','optuna','joblib','pyarrow','PyYAML','shap','numba'):
+    for name in ('tabular-xai-benchmark','numpy','pandas','scipy','scikit-learn','xgboost','optuna','joblib','pyarrow','PyYAML','shap','numba','matplotlib'):
         try: versions[name]=version(name)
         except PackageNotFoundError: versions[name]=None
     try:
