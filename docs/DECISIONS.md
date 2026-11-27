@@ -32,3 +32,10 @@
 - Empty selection raises an error. Selection report retains removed features and reasons.
 - Univariate screening can miss nonlinear effects and interactions; adaptive testing and imputation limit statistical inference. The advanced synthetic fixture demonstrates this limitation.
 - XAI boundary remains pending: excluded predictors can indirectly influence KNN imputation.
+
+## Block 04
+- Use zero-based original row positions throughout; never use index labels as split positions.
+- Outer seed is the configured seed; inner seeds are derived via NumPy SeedSequence([seed, outer_fold, 1]).
+- Validate exhaustive disjoint partitions, class presence, and one-time held-out coverage at both levels.
+- Reuse fitted inner transformations only within an explicit outer-fold preparation call; no disk cache or cross-run reuse. Callers must not mutate matrices.
+- Persist membership as Parquet and metadata with dataset SHA-256; no overwrite. Parquet round-trip requires local PyArrow testing.

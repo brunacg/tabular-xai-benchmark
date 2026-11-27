@@ -77,3 +77,14 @@ Block 00 establishes repository and configuration validation only. No full run i
 
 ### Block 02 operational addendum
 Training-only removal of predictors with zero or one distinct observed value precedes imputation. Nominal variables use type-preserving tokens and unknown categories map to all-zero dummy groups. Ordinal variables use declared zero-based ranks, mode imputation and no scaling. The transformer exposes original-to-encoded feature groups and inverse numerical scaling. The synthetic holdout is a software test only; official nested CV remains unchanged. The explanation boundary is not yet frozen.
+
+### Block 04 operational addendum
+All split indices refer to original loaded row positions, zero-based. Outer
+StratifiedKFold uses the configured seed; inner seeds are derived from
+SeedSequence([seed, outer_fold, 1]). Inner folds partition only outer training.
+Every row occurs once as outer test, and once as inner validation per outer
+training set. All models use the same plan. Fit a fresh selector clone on each
+inner training set, then transform its validation set; prepared matrices may be
+reused for candidate models within that outer fold, not across runs. Final outer
+refit occurs only after search. Split files are private and bound to the exact
+input-file SHA-256. The synthetic debug notebook is not an official run.

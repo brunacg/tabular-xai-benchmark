@@ -6,7 +6,7 @@
 | 01 | Input loading, schema and audit | Implemented (CSV tested; Parquet pending local dependency) |
 | 02 | Preprocessing | Implemented (synthetic tests) |
 | 03 | Feature selection | Implemented (synthetic tests) |
-| 04 | Nested validation | Planned |
+| 04 | Nested validation | Implemented (synthetic tests; Parquet round-trip pending) |
 | 05 | Models and search | Planned |
 | 06 | Predictive experiment | Planned |
 | 07 | PFI | Planned |

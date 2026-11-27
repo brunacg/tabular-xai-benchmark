@@ -106,3 +106,20 @@ Generate the advanced synthetic fixture with `python scripts/generate_synthetic_
 Install `python -m pip install -e ".[dev,data,preprocessing,selection]"`, then run `python -m pytest -q`. Generate the advanced fixture once with `python scripts/generate_synthetic_data.py --advanced` and run `notebooks/03_feature_selection.ipynb`. This synthetic demonstration uses an 80/20 split only; it is not the official nested CV experiment.
 
 `FoldFeatureSelector(schema, preprocessing_settings, selection_settings, seed=42)` accepts raw predictor DataFrames. Its `fit(X_train, y_train)` creates a new preprocessor and original-variable screening report; `transform(X_test)` applies the fitted transforms and selected columns. Use this estimator directly as a pipeline step, not after another preprocessor. Inspect `selection_report_`, `selected_features_`, `feature_mapping_`, and `preprocessor_`. The selection report is private for real data. No feature threshold is relaxed automatically. See the protocol for test choice and limitations.
+
+## Block 04 — Nested cross-validation
+
+Install `python -m pip install -e ".[dev,data,preprocessing,selection]"`.
+Generate `advanced.csv` as above and run `notebooks/04_nested_cross_validation.ipynb`.
+`build_nested_plan(y, cfg['validation'])` returns an immutable shared plan. All
+indices are zero-based positions in the original loaded frame (use `.iloc`, not
+`.loc`). Inner indices are never relative to an outer slice. `validate_plan`
+checks disjointness, exhaustive coverage and class presence. `prepare_inner_folds`
+fits a fresh cloned selector per inner training set and returns reusable matrices
+for model search; treat them as read-only, keep only one outer fold in memory.
+`prepare_fold` also supports the final outer refit after hyperparameter selection.
+`write_plan(plan, y, destination, dataset_sha256=...)` writes private Parquet
+membership and JSON metadata to a new directory; `read_plan` verifies the input
+hash and partition integrity. Supply the hash of the exact loaded input file.
+No persistent transform cache or model search is implemented yet. Do not publish
+split indices or transformed matrices for private data. Parquet requires PyArrow.
