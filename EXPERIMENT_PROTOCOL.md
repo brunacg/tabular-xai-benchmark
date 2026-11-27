@@ -92,3 +92,16 @@ input-file SHA-256. The synthetic debug notebook is not an official run.
 ### Block 05 operational decisions
 
 Search uses unweighted mean inner-fold balanced accuracy. Grid candidates are evaluated in ParameterGrid order; ties choose the first evaluated candidate. XGBoost uses serial seeded Optuna TPE, no pruning or early stopping, with the configured trial budget. Each candidate uses the same deterministic per-inner-fold model seed. Class weighting is calculated only from inner training labels; final fitting will recalculate it on outer training labels. Binary XGBoost uses binary:logistic; multiclass uses multi:softprob. Original labels are encoded internally and decoded on prediction. Search failures propagate rather than silently dropping candidates. Prepared training matrices are copied on fit; no outer test data enter the search API. For scikit-learn >=1.8 the elastic-net penalty is inferred from l1_ratio; older versions receive penalty=elasticnet.
+
+### Block 06 operational decisions
+
+All inner searches finish before the outer selector is refitted. The refitted
+selector is shared across classifiers within the same outer fold. Saved Joblib
+pipelines accept original predictor columns. Global and class-specific metrics
+are computed on the held-out outer fold; undefined precision is set to zero
+when a class has no predicted positives. ROC-AUC and average precision are
+one-vs-rest for every class, including both binary outputs, then macro averaged.
+Fold summaries use sample SD; pooled OOF estimates are separate. OOF rows are
+encoded using the class order in classes.json. Debug-only CSV persistence is
+explicitly opt-in; full mode always requires Parquet. Partial failed runs are
+marked failed and must not enter scientific analysis. No clinical data tested.

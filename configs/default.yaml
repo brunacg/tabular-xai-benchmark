@@ -150,6 +150,7 @@ analysis:
   alpha: 0.05
   posthoc_correction: holm
 output:
+  table_format: parquet
   root: results
   overwrite: false
 runtime:

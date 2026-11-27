@@ -63,6 +63,9 @@ def validate_config(config: Any, *, require_input: bool = True) -> None:
         require(isinstance(config["explainability"].get(key), dict), f"Missing XAI configuration: {key}")
     require(config["output"].get("overwrite") is False, "Overwriting runs is not allowed")
 
+    fmt = config["output"].get("table_format", "parquet")
+    require(fmt in ("csv", "parquet") and (fmt != "csv" or config["mode"] == "debug"), "CSV persistence is debug-only")
+
     fs = config["feature_selection"]
     for key in ("fdr", "eta_squared_min", "epsilon_squared_min", "cramers_v_min", "spearman_abs_max", "assumption_alpha"):
         value = fs.get(key, .05 if key == "assumption_alpha" else None)

@@ -1,4 +1,4 @@
-"""Reserved experiment entry point; currently validates configuration only."""
+"""Run the CLI (use --predictive to train)."""
 from tabular_xai.__main__ import main
 
 if __name__ == "__main__":

@@ -127,3 +127,26 @@ split indices or transformed matrices for private data. Parquet requires PyArrow
 ## Block 05 — Models and optimization
 
 Install `python -m pip install -e ".[dev,data,preprocessing,selection,models]"`. Generate the advanced synthetic dataset and run `notebooks/05_models_and_optimization.ipynb`. `search_model` accepts only prepared inner folds and returns best parameters, mean balanced accuracy and all candidate scores; `history_frame` converts the history to a CSV-ready table. `TabularClassifier` supports binary and multiclass original labels and `aligned_probabilities` explicitly reorders probability columns. Outer refitting and artifact persistence belong to Block 06.
+
+## Block 06 — Predictive experiment
+
+Install `python -m pip install -e ".[dev,data,preprocessing,selection,models,predictive]"`.
+Generate the advanced synthetic data once (`python scripts/generate_synthetic_data.py --advanced`), then run:
+
+```bash
+python -m tabular_xai --config configs/synthetic_advanced.yaml --predictive
+```
+
+This executes all three outer folds in debug mode, writes nine fitted pipelines,
+inner search histories, selection reports, OOF probabilities, fold metrics,
+mean/sample SD summaries, pooled OOF metrics, environment and artifact hashes.
+The official configuration retains 10 × 10 CV and Parquet persistence. An
+explicit `output.table_format: csv` is available only in debug mode for
+installations without PyArrow. No automatic fallback occurs. The default is Parquet.
+
+Only complete manifests represent successful predictive runs. Failed runs are
+retained for diagnosis, never silently reused. `classes.json` maps zero-based
+prediction codes and probability columns to original labels. Joblib files contain
+fitted preprocessing (including KNN donor records); keep them private and load
+only artifacts you trust. Keep any custom output directory outside the public
+repository or explicitly ignored. Do not commit executed private notebooks.

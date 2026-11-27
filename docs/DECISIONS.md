@@ -46,3 +46,13 @@
 - Use serial TPE and deterministic fold seeds; no pruning or early stopping.
 - Encode labels internally and validate probability order; compute sample weights only on training labels.
 - Fail fast on invalid candidate fits; no hidden fallback. Outer refit and run persistence deferred to Block 06.
+
+## Block 06
+
+- Save fitted selector + classifier as one pipeline, private by design.
+- Finish inner searches before the outer refit; share only fold-local transforms.
+- Macro OvR includes both classes for binary classification; zero undefined precision.
+- Separate pooled OOF scores from unweighted fold averages and sample SDs.
+- Preserve failed runs with a failure manifest; no automatic resume or overwrite.
+- Explicit CSV persistence is permitted in debug only; Parquet is the full-mode default.
+- Git revision is recorded when available; dependency locking remains pending.
