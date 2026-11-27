@@ -80,3 +80,21 @@ def test_categorical_only():
 def test_nullable_numeric_and_nominal(example):
     X,p=example; X['num']=X['num'].astype('Float64'); X['cat']=X['cat'].astype('string')
     assert np.isfinite(p.fit_transform(X)).all().all()
+
+
+@pytest.mark.parametrize("dtype", ["string", "object", "Int64", "boolean"])
+def test_nominal_missing_marker_normalized(dtype):
+    values = [1, 2, pd.NA, 1] if dtype == "Int64" else (
+        [True, False, pd.NA, True] if dtype == "boolean" else ["a", "b", pd.NA, "a"])
+    X = pd.DataFrame({"cat": pd.Series(values, dtype=dtype)})
+    schema = Schema("target", [], ["cat"], {}, [], [])
+    settings = load_config("configs/default.yaml", require_input=False)["preprocessing"]
+    p = TabularPreprocessor(schema, settings)
+    normalized = p._nominal(X, ["cat"])
+    assert normalized["cat"].dtype == object
+    assert isinstance(normalized.iloc[2, 0], float)
+    assert np.isnan(normalized.iloc[2, 0])
+    out = p.fit_transform(X)
+    assert np.isfinite(out.to_numpy()).all()
+    np.testing.assert_array_equal(out.iloc[0], out.iloc[2])
+    np.testing.assert_array_equal(p.transform(X.iloc[[2]]).iloc[0], out.iloc[0])

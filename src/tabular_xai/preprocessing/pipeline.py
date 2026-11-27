@@ -38,7 +38,13 @@ class TabularPreprocessor(TransformerMixin, BaseEstimator):
             if isinstance(v, np.generic):
                 v = v.item()
             return f'{type(v).__name__}:{v!r}'
-        return X[cols].apply(lambda s: s.map(token).astype(object))
+        # Build object arrays directly: StringDtype.map may preserve pd.NA
+        # (depending on pandas version), which SimpleImputer cannot compare
+        # against its default np.nan missing-value marker.
+        return pd.DataFrame(
+            {c: np.asarray([token(v) for v in X[c]], dtype=object) for c in cols},
+            index=X.index,
+        )
 
     def fit(self, X, y=None):
         X = self._validate(X)

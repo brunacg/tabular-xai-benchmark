@@ -56,3 +56,6 @@
 - Preserve failed runs with a failure manifest; no automatic resume or overwrite.
 - Explicit CSV persistence is permitted in debug only; Parquet is the full-mode default.
 - Git revision is recorded when available; dependency locking remains pending.
+
+### Block 06 patch: nullable nominal values
+Normalize nominal scalars directly into object arrays with `numpy.nan` for missing entries, avoiding pandas extension-dtype inference during mapping. This is a compatibility fix, not a change to the imputation protocol.
