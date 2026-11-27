@@ -59,3 +59,6 @@
 
 ### Block 06 patch: nullable nominal values
 Normalize nominal scalars directly into object arrays with `numpy.nan` for missing entries, avoiding pandas extension-dtype inference during mapping. This is a compatibility fix, not a change to the imputation protocol.
+
+### Block 06 patch 2: explicit DataFrame dtype
+Force `dtype=object` in the nominal DataFrame constructor, not just the underlying arrays, to prevent pandas 3.x default string inference. Retain all four nullable regression tests.

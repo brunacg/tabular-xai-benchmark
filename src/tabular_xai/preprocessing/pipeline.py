@@ -44,6 +44,7 @@ class TabularPreprocessor(TransformerMixin, BaseEstimator):
         return pd.DataFrame(
             {c: np.asarray([token(v) for v in X[c]], dtype=object) for c in cols},
             index=X.index,
+            dtype=object,  # Prevent pandas 3.x string dtype inference.
         )
 
     def fit(self, X, y=None):
