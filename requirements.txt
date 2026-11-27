@@ -1,0 +1,2 @@
+# Setup and test dependencies; scientific stack is optional in pyproject.toml.
+-e .[dev]

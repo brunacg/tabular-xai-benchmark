@@ -1,0 +1,76 @@
+# Experimental protocol — v1.0
+
+**Status:** scientific scope fixed; operational freeze pending the checks in Section 12. No experimental results are included. Changes must be documented before the official run.
+
+## 1. Scope and research questions
+
+Exploratory comparative study of tabular classification, using cognitive status as the first case study. Article in Portuguese, BRACIS/LNCS layout, maximum 15 pages including references (conservative assumption), target completion 2026-12-02.
+
+RQ1: predictive performance across models. RQ2: agreement of feature rankings across models. RQ3: agreement between PFI and SHAP. RQ4: differences in learned feature effects. RQ5: stability across folds and class outputs. H1: similar performance may coexist with different rankings. H2: PFI and SHAP may partially agree. H3: learned effects may differ. H4: stability may vary by model and class. These are exploratory expectations, not equivalence or causal hypotheses.
+
+## 2. Input and audit
+
+CSV or Parquet; binary or multiclass; one independent observation per row. User specifies target, identifiers, exclusions, nominal and ordinal variables, and ordinal levels. Remaining numeric columns may be inferred. Fail on unresolved nonnumeric columns, missing targets, invalid schema or insufficient class counts. Audit dimensions, class counts, missingness, duplicates, constants, cardinality and SHA-256. Do not silently remove duplicate participants; review before splitting. Grouped or longitudinal data require a different validation protocol. Clinical exclusions and potential diagnostic circularity must be reviewed before training. Previously reported case-study dimensions (302 rows, 414 columns, class counts 151/87/64) are historical only; re-audit from scratch.
+
+## 3. Validation
+
+Stratified shuffled nested CV, 10 outer and 10 inner folds, seed 42, identical splits for all models, one outer repetition. Optimize mean inner balanced accuracy. Fit every preprocessing and supervised selection step only on each inner training subset, then refit the chosen pipeline on the outer training subset. Outer test data are reserved for predictive evaluation and explanation. Cache transformations per training partition and configuration, never across incompatible splits. Deterministic seeds and class ordering; record all splits. Debug mode uses reduced folds and search budgets and is not scientific evidence.
+
+## 4. Preprocessing
+
+Training-only removal of all-missing and constant features. Numeric: StandardScaler → KNNImputer (5 neighbors, uniform weights, nan-euclidean) → StandardScaler. Nominal: mode imputation, one-hot encoding, ignore unseen categories. Ordinal: explicit order, mode imputation, ordered numeric encoding. Maintain original-feature mapping. No resampling or SMOTE. Missing/unknown category and tie behavior must be deterministic and tested.
+
+## 5. Feature selection
+
+Original-feature level univariate screening using ANOVA or Kruskal–Wallis for numeric data, contingency association for nominal data; ordinal treatment follows declared order. Benjamini–Hochberg FDR 0.05, minimum eta squared 0.06, epsilon squared 0.08, Cramer's V 0.10. Remove redundant numeric pairs with absolute Spearman correlation above 0.90, retaining higher effect size with deterministic ties. Categorical one-hot columns are selected as groups. No VIF, mutual information or fixed feature count. No selected features means explicit fold failure, not silent threshold relaxation. Exact test-choice rules, sparse contingency handling, effect-size comparability, tie handling and stage order must be resolved in Block 03 before official training.
+
+## 6. Models and search
+
+Elastic-net logistic regression: Grid Search, C [0.001, 0.01, 0.1, 1, 10, 100], l1_ratio [0.1, 0.5, 0.9], class_weight [null, balanced], saga, max_iter 10000. Multinomial objective where applicable.
+
+Random Forest: Grid Search, n_estimators [200, 500], max_depth [5, 10, null], min_samples_split [2, 5], min_samples_leaf [1, 3], max_features [sqrt, log2], class_weight [null, balanced], bootstrap true.
+
+XGBoost: Optuna TPE, 20 trials per outer fold. Integer n_estimators 100–600, max_depth 2–6, min_child_weight 1–10; log learning_rate 0.01–0.3, reg_alpha and reg_lambda 1e-5–10; uniform subsample and colsample_bytree 0.6–1.0, gamma 0–5; hist tree method. Class/sample weighting may be searched (none or balanced, computed on the training subset only). Binary/multiclass objective chosen from class count. No early stopping on outer test. Record convergence warnings and failed trials. Deterministic search tie rules to be finalized in Block 05.
+
+## 7. Predictive metrics
+
+Primary balanced accuracy. Secondary macro-F1, MCC, macro OvR ROC-AUC and macro OvR average precision (not trapezoidal PR-AUC), accuracy. Per class precision, recall, F1, specificity, ROC-AUC and average precision. Report mean and sample SD across outer folds; separately report pooled out-of-fold metrics and confusion matrix. Undefined metrics are recorded as missing with reason. Binary OvR convention: both class outputs evaluated and macro-averaged.
+
+## 8. Explainability
+
+All three methods applied to all three final models, on outer test observations. Work with original feature units and original categorical groups, not independent dummy perturbations. Explain the fixed fitted pipeline; selected features are the reporting universe. Because KNN imputation may depend on otherwise unselected columns, the precise explanation boundary must be finalized in Blocks 07–09: perturb original inputs with the complete pipeline (and account for indirect dependencies), or freeze imputed original-space inputs and explain the downstream model consistently. Do not label unselected raw inputs irrelevant without checking this distinction.
+
+### PFI
+
+20 repetitions, paired permutations across models, global balanced accuracy drop and class-specific recall drop. Preserve signed importances. Save each repetition and mean/SD. Permute original feature groups jointly.
+
+### SHAP
+
+PermutationExplainer, predict_proba for all classes, identity link, up to 50 outer-training background observations, all outer-test observations, 10 full permutation cycles (initial budget 10 × (2p + 1) evaluations, where p is the number of explained features). Original-feature masking, valid nominal levels, deterministic fold seeds. Check local additivity. Global mean absolute attribution over observations and class outputs; separately report each output and each true-class subgroup. Mixed-type masking compatibility and runtime require pilot verification.
+
+### ALE
+
+First-order ALE of class probabilities (Alibi candidate implementation), numeric and suitable ordinal features, initial five training-quantile intervals, minimum five external observations per interval, merge or mark unsupported intervals. Center using empirical support; compare only shared support in original units, using a common grid and consistent centering reference for cross-curve distances. No extrapolation. Compute all eligible features; display up to five selected by selection frequency then global SHAP importance (exploratory). Exact sparse-bin, ordinal and grid rules require Block 09 tests. If the library cannot meet the protocol, document an explicit implementation change before full execution.
+
+## 9. Agreement and stability
+
+Within fold: Spearman and Kendall tau-b on shared selected features, Jaccard Top-5 and Top-10 on original ranking sets. Compare same method across models, PFI vs SHAP within model, and cross-model/method combinations as supplementary. Preserve PFI negatives; do not compare raw PFI and SHAP magnitudes. Across folds: selection frequency, Jaccard of selected sets, ranking agreement and per-feature magnitude SD conditional on selection; report intersection sizes and valid fold counts. Unselected is missing, not zero; distinguish failed explanations. Constant rankings or insufficient common features produce missing correlation. Use deterministic ties and report actual top-k size when fewer features are available. ALE curve RMSE on a common grid with shared support. Stability reflects variation in training, feature selection and fitted model, not independent replicates.
+
+## 10. Statistical analysis and reporting
+
+Descriptive mean/SD and median/IQR. Exploratory Friedman on paired outer-fold scores, Wilcoxon paired post-hoc when appropriate, Holm correction, alpha 0.05. Overlapping training folds violate independence assumptions; p-values are exploratory, not proof of superiority or equivalence. No causal claims or clinical validation. SHAP class-output explanations and true-class subgroup summaries are separate. Individual examples of correct/incorrect predictions are exploratory and private.
+
+## 11. Artifacts and privacy
+
+Unique run ID, no overwrite; YAML resolved config; audit JSON/CSV; splits Parquet; search history CSV; best parameters JSON; fitted pipelines Joblib; selection CSV/mapping JSON; OOF predictions Parquet; global/class metrics CSV; PFI Parquet; SHAP NPZ and aggregate CSV; ALE Parquet; agreement CSV; figures PDF/PNG; tables CSV/LaTeX; environment JSON, logs and manifest with hashes, seeds, code version. All artifacts private by default. Publish only reviewed aggregates, code and synthetic/public authorized examples. Never load untrusted serialized models. Required tests: split disjointness, training-only fitting, class probability alignment, valid masking, SHAP additivity, ALE centering and repeatability.
+
+## 12. Operational freeze checklist
+
+- [ ] Audit actual input and confirm independent participant rows.
+- [ ] Freeze clinical exclusions, target provenance and feature schema.
+- [ ] Resolve univariate test rules and selection edge cases.
+- [ ] Resolve XAI explanation boundary and sparse ALE rules.
+- [ ] Pilot runtime and library compatibility; lock actual versions.
+- [ ] Freeze final configuration and record deviations before official run.
+
+Block 00 establishes repository and configuration validation only. No full run is permitted until the relevant operational decisions are recorded.
