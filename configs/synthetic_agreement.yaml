@@ -1,0 +1,148 @@
+mode: debug
+dataset:
+  name: agreement_synthetic
+  path: data/raw/agreement.csv
+  target: target
+  id_columns:
+  - row_id
+  exclude_columns: []
+  categorical_columns:
+  - group
+  ordinal_columns:
+    ordinal:
+    - low
+    - medium
+    - high
+  numeric_columns: auto
+  csv_separator: ','
+  csv_encoding: utf-8-sig
+validation:
+  outer_folds: 3
+  inner_folds: 3
+  shuffle: true
+  seed: 42
+  scoring: balanced_accuracy
+preprocessing:
+  numeric_imputer_neighbors: 5
+  numeric_imputer_weights: uniform
+  numeric_imputer_metric: nan_euclidean
+  scale_before_imputation: true
+  scale_after_imputation: true
+  categorical_imputation: most_frequent
+  unknown_category: ignore
+feature_selection:
+  assumption_alpha: 0.05
+  categorical_permutations: 9999
+  fdr: 0.05
+  eta_squared_min: 0.06
+  epsilon_squared_min: 0.08
+  cramers_v_min: 0.1
+  spearman_abs_max: 0.9
+  empty_policy: error
+models:
+  elastic_net:
+    search: grid
+    fixed:
+      solver: saga
+      penalty: elasticnet
+      max_iter: 10000
+    grid:
+      C:
+      - 1
+      l1_ratio:
+      - 0.5
+      class_weight:
+      - null
+  random_forest:
+    search: grid
+    fixed:
+      bootstrap: true
+    grid:
+      n_estimators:
+      - 20
+      max_depth:
+      - 5
+      min_samples_split:
+      - 2
+      min_samples_leaf:
+      - 1
+      max_features:
+      - sqrt
+      class_weight:
+      - null
+  xgboost:
+    search: optuna_tpe
+    trials: 2
+    fixed:
+      tree_method: hist
+    space:
+      n_estimators:
+        type: int
+        low: 10
+        high: 30
+      max_depth:
+        type: int
+        low: 2
+        high: 6
+      min_child_weight:
+        type: int
+        low: 1
+        high: 10
+      learning_rate:
+        type: float
+        low: 0.01
+        high: 0.3
+        log: true
+      reg_alpha:
+        type: float
+        low: 1.0e-05
+        high: 10
+        log: true
+      reg_lambda:
+        type: float
+        low: 1.0e-05
+        high: 10
+        log: true
+      subsample:
+        type: float
+        low: 0.6
+        high: 1.0
+      colsample_bytree:
+        type: float
+        low: 0.6
+        high: 1.0
+      gamma:
+        type: float
+        low: 0
+        high: 5
+      sample_weight:
+        type: categorical
+        choices:
+        - null
+        - balanced
+explainability:
+  pfi:
+    repeats: 2
+    global_scoring: balanced_accuracy
+    class_scoring: recall
+  shap:
+    background_size: 5
+    permutation_cycles: 1
+    link: identity
+  ale:
+    initial_bins: 5
+    min_bin_count: 5
+    max_article_features: 5
+analysis:
+  top_k:
+  - 5
+  - 10
+  alpha: 0.05
+  posthoc_correction: holm
+output:
+  table_format: parquet
+  root: results
+  overwrite: false
+runtime:
+  n_jobs: 1
+  cache_transforms: true

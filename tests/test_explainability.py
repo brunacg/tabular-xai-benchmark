@@ -94,6 +94,17 @@ def test_integrated_xai(tmp_path,fmt):
         with np.load(p) as a:
             assert not set(a['row_positions'])&set(a['background_row_positions'])
             np.testing.assert_allclose(a['base_values']+a['values'].sum(1),a['predicted'],atol=1e-5)
+    from tabular_xai.analysis import run_analysis
+    analysis=run_analysis(run,dest)
+    assert json.loads((analysis/'manifest.json').read_text())['status']=='complete'
+    ranks=pd.read_csv(analysis/'rank_agreement.csv')
+    assert ranks.rank_status.eq('insufficient_overlap').all()
+    assert ranks.spearman.isna().all()
+    assert (analysis/'friedman.csv').exists()
+    assert (dest/'manifest.json').exists()
+    (dest/'settings.json').write_text('{}')
+    with pytest.raises(ValueError,match='hash mismatch'): run_analysis(run,dest)
+    assert (run/'manifest.json').read_bytes()==original
     p=run/'classes.json'; p.write_text('[]')
     with pytest.raises(ValueError,match='hash mismatch'): run_explanations(run)
 

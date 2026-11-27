@@ -80,3 +80,10 @@ def validate_config(config: Any, *, require_input: bool = True) -> None:
         require(type(value) is int and value >= minimum, f"Invalid explainability.{method}.{key}")
     require(xai["pfi"].get("global_scoring") == "balanced_accuracy" and xai["pfi"].get("class_scoring") == "recall", "Invalid PFI scoring")
     require(xai["shap"].get("link") == "identity", "SHAP requires identity link")
+
+    analysis = config["analysis"]
+    top = analysis.get("top_k")
+    require(isinstance(top, list) and bool(top) and all(type(k) is int and k > 0 for k in top) and len(set(top)) == len(top), "Invalid analysis.top_k")
+    alpha = analysis.get("alpha")
+    require(type(alpha) in (int, float) and 0 < alpha < 1, "Invalid analysis.alpha")
+    require(analysis.get("posthoc_correction") == "holm", "Analysis requires Holm correction")

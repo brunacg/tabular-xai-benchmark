@@ -12,7 +12,7 @@
 | 07 | PFI | Implemented (synthetic integration; Parquet pending) |
 | 08 | SHAP | Implemented (synthetic integration; Parquet pending) |
 | 09 | ALE | Implemented (synthetic integration; Parquet pending) |
-| 10 | Agreement and stability | Planned |
-| 11 | Statistical analysis | Planned |
+| 10 | Agreement and stability | Implemented (synthetic integration) |
+| 11 | Statistical analysis | Implemented (synthetic integration) |
 | 12 | Figures and tables | Planned |
 | 13 | Integration and reproducibility | Planned |

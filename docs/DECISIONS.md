@@ -71,3 +71,12 @@ Force `dtype=object` in the nominal DataFrame constructor, not just the underlyi
 - XAI outputs use separate private run directories; the predictive manifest and artifacts are not modified. Only trusted serialized models may be loaded.
 - ANOVA invalid numerical output falls back to Kruskal–Wallis; thresholds remain unchanged.
 - Full 10 x 10 runtime and Parquet integration remain unverified in the development environment.
+
+## Blocks 10–11
+
+- Rank correlations require at least three shared features; undefined or constant rankings are missing. Top-k sets use lexical tie breaks and actual available sizes. Keep signed PFI and separate SHAP output/true-class dimensions.
+- Selection frequency uses all input predictors; magnitude stability is conditional on selection. Pairwise fold comparisons are descriptive.
+- ALE uses 101-point shared numeric grids or exact shared ordinal levels; save primary RMSE and complementary common-centered shape RMSE, with support and valid counts.
+- Friedman per global metric (BA primary), descriptive Kendall W, gated two-sided Wilcoxon and Holm within each metric. No independent-fold or confirmatory interpretation. No omnibus family-wide correction.
+- Analysis requires matched complete source manifests and all three XAI methods; no model loading or raw-data access. Separate private output directory, no source mutation.
+- Add a multi-feature synthetic fixture to test rank comparisons without relaxing the selection thresholds.

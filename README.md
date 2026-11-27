@@ -164,3 +164,18 @@ Run one method alone by specifying `--methods pfi`, `--methods shap` or `--metho
 The explanation boundary is the imputed and selected representation, not the full raw-input pipeline. Original nominal groups are atomic features. SHAP uses probability outputs and training-only empirical backgrounds. ALE uses explicit finite differences (no Alibi dependency), with training quantile grids and external support checks; ordinal ranks are mapped by the stored feature metadata. See the protocol for conventions and limitations.
 
 Outputs: `pfi.{parquet,csv}`, `pfi_summary.csv`, per-fold repetition tables; `shap.{parquet,csv}`, `shap_summary.csv`, per-fold `shap_values.npz` and `shap_metadata.json`; `ale.{parquet,csv}`, `ale_support.{parquet,csv}`; feature metadata, environment and manifest. CSV is allowed only for debug. `class_index=-1` denotes global importance; `true_class_index=-1` denotes all test observations. Fold summaries condition on selection; absent variables are not assigned zero. Keep all artifacts private. Notebooks 07–09 can be used independently by supplying the predictive run path.
+
+## Blocks 10–11: agreement, stability and statistics
+
+Install the existing scientific dependencies (`python -m pip install -e ".[dev,data,preprocessing,selection,models,predictive,xai]"`). No new dependencies are required. For a multi-feature synthetic exercise, use:
+
+```bash
+python scripts/generate_synthetic_data.py --agreement
+python -m tabular_xai --config configs/synthetic_agreement.yaml --predictive
+python -m tabular_xai --explain-run results/PREDICTIVE_ID --methods pfi shap ale
+python -m tabular_xai --analyze-run results/PREDICTIVE_ID results/xai/XAI_ID
+```
+
+Replace IDs with exact printed paths. The synthetic agreement configuration is debug-only. Existing completed advanced synthetic runs can also be analyzed. Analysis does not retrain or load raw data or models; it verifies source hashes and requires a single XAI run with all three methods. Output is under `results/analysis/<run-id>/`, with a new manifest. Notebooks 10 and 11 illustrate execution and inspection.
+
+Output tables: `selection_frequency.csv`, `selection_pairs.csv`, `importance_stability.csv`, `rank_agreement.csv`, `rank_stability.csv`, corresponding rank summaries, `ale_agreement.csv`, `ale_stability.csv` and corresponding summaries, `friedman.csv`, `wilcoxon_holm.csv`. Summary tables record valid and total comparisons and mean/sample SD/median/quartiles. Missing correlations are not zero. Top-k Jaccard is not a ranking correlation; inspect actual top-list sizes. ALE comparisons require shared support and preserve unavailable statuses. Friedman/Wilcoxon results are exploratory because training folds overlap; Holm is applied within each metric's gated post-hoc family. Keep all output private.
