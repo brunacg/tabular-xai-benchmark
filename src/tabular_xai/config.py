@@ -62,3 +62,11 @@ def validate_config(config: Any, *, require_input: bool = True) -> None:
     for key in ("pfi", "shap", "ale"):
         require(isinstance(config["explainability"].get(key), dict), f"Missing XAI configuration: {key}")
     require(config["output"].get("overwrite") is False, "Overwriting runs is not allowed")
+
+    fs = config["feature_selection"]
+    for key in ("fdr", "eta_squared_min", "epsilon_squared_min", "cramers_v_min", "spearman_abs_max", "assumption_alpha"):
+        value = fs.get(key, .05 if key == "assumption_alpha" else None)
+        require(type(value) in (int, float) and 0 < value <= 1, f"Invalid feature_selection.{key}")
+    draws = fs.get("categorical_permutations", 9999)
+    require(type(draws) is int and draws >= 1, "Invalid categorical_permutations")
+    require(fs.get("empty_policy") == "error", "Selection must fail explicitly when empty")

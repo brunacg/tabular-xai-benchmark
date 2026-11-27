@@ -21,3 +21,14 @@
 - Use dense encoded DataFrames and opaque fold-local feature names with explicit original-column mapping. Nominal scalar values are type-tagged to avoid collisions; ties in mode imputation follow the estimator's deterministic ordering. Unknown nominal categories are all-zero groups. Ordinal levels follow the declared order (zero-based ranks), mode imputation in rank space, no additional scaling.
 - Numeric inverse transformation restores units of imputed values, not missingness. XAI boundary remains unresolved until feature selection is implemented.
 - Synthetic advanced fixture uses known nonlinear and interaction terms, correlated features, missingness and constant columns. Unknown test categories are exercised by a controlled unit test, not injected into the random dataset.
+
+## Block 03 — Feature selection
+
+- Use a cloneable `FoldFeatureSelector` combining preprocessing and selection; fit only on the supplied training rows. Tests are applied to imputed values, not raw complete cases.
+- ANOVA gate: Shapiro–Wilk in every class, median-centered Levene, minimum three nonconstant observations per class; otherwise Kruskal–Wallis. Ordinals always use rank tests.
+- Rank effect formula: max(0, (H-k+1)/(n-k)), termed epsilon squared in this project; nomenclature varies.
+- Pearson chi-square without continuity correction; any expected count below five triggers conditional Monte Carlo (9,999 draws, plus-one correction, feature-specific deterministic seed).
+- BH across all eligible original variables, then effect thresholds, then numeric-only greedy redundancy filtering. Strict |rho| > 0.90. Ties: smaller q, then feature name.
+- Empty selection raises an error. Selection report retains removed features and reasons.
+- Univariate screening can miss nonlinear effects and interactions; adaptive testing and imputation limit statistical inference. The advanced synthetic fixture demonstrates this limitation.
+- XAI boundary remains pending: excluded predictors can indirectly influence KNN imputation.

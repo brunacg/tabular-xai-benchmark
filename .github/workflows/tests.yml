@@ -13,6 +13,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: python -m pip install -e ".[dev,data,preprocessing]"
+      - run: python -m pip install -e ".[dev,data,preprocessing,selection]"
       - run: python -m pytest -q
       - run: python -m tabular_xai --config configs/default.yaml --template

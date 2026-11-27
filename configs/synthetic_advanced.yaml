@@ -31,6 +31,8 @@ preprocessing:
   categorical_imputation: most_frequent
   unknown_category: ignore
 feature_selection:
+  assumption_alpha: 0.05
+  categorical_permutations: 9999
   fdr: 0.05
   eta_squared_min: 0.06
   epsilon_squared_min: 0.08

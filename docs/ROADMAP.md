@@ -5,7 +5,7 @@
 | 00 | Repository setup and configuration | Implemented |
 | 01 | Input loading, schema and audit | Implemented (CSV tested; Parquet pending local dependency) |
 | 02 | Preprocessing | Implemented (synthetic tests) |
-| 03 | Feature selection | Planned |
+| 03 | Feature selection | Implemented (synthetic tests) |
 | 04 | Nested validation | Planned |
 | 05 | Models and search | Planned |
 | 06 | Predictive experiment | Planned |
