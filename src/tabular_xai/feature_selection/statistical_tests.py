@@ -13,8 +13,11 @@ def numeric_test(x, y, *, ordinal=False, assumption_alpha=.05):
     homogeneous = normal and stats.levene(*groups, center='median').pvalue >= assumption_alpha
     if homogeneous:
         result = stats.f_oneway(*groups)
-        return dict(test='anova', statistic=float(result.statistic), p_value=float(result.pvalue),
-                    effect_type='eta_squared', effect_size=eta_squared(groups))
+        # Near-identical groups can produce a negative round-off F and NaN p.
+        if np.isfinite(result.statistic) and result.statistic >= 0 and np.isfinite(result.pvalue):
+            return dict(test='anova', statistic=float(result.statistic), p_value=float(result.pvalue),
+                        effect_type='eta_squared', effect_size=eta_squared(groups))
+        # Use the predeclared nonparametric fallback for invalid ANOVA output.
     if np.ptp(x) == 0:
         h, p = 0., 1.
     else:

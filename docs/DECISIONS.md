@@ -62,3 +62,12 @@ Normalize nominal scalars directly into object arrays with `numpy.nan` for missi
 
 ### Block 06 patch 2: explicit DataFrame dtype
 Force `dtype=object` in the nominal DataFrame constructor, not just the underlying arrays, to prevent pandas 3.x default string inference. Retain all four nullable regression tests.
+
+## Blocks 07–09
+
+- Explain the post-imputation selected classifier, not the full raw-input pipeline. Atomic categorical codes preserve complete dummy groups; numeric ALE is reported in original imputed units.
+- PFI uses paired fold seeds and signed drops in balanced accuracy and class recall. SHAP uses a shared training-only background and independent masker, explaining all class probabilities.
+- ALE uses a direct finite-difference implementation instead of Alibi; see protocol for deterministic bin merging, ordinal support and centering. No unsupported regions are extrapolated.
+- XAI outputs use separate private run directories; the predictive manifest and artifacts are not modified. Only trusted serialized models may be loaded.
+- ANOVA invalid numerical output falls back to Kruskal–Wallis; thresholds remain unchanged.
+- Full 10 x 10 runtime and Parquet integration remain unverified in the development environment.

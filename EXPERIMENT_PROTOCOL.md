@@ -38,7 +38,7 @@ Primary balanced accuracy. Secondary macro-F1, MCC, macro OvR ROC-AUC and macro 
 
 ## 8. Explainability
 
-All three methods applied to all three final models, on outer test observations. Work with original feature units and original categorical groups, not independent dummy perturbations. Explain the fixed fitted pipeline; selected features are the reporting universe. Because KNN imputation may depend on otherwise unselected columns, the precise explanation boundary must be finalized in Blocks 07–09: perturb original inputs with the complete pipeline (and account for indirect dependencies), or freeze imputed original-space inputs and explain the downstream model consistently. Do not label unselected raw inputs irrelevant without checking this distinction.
+All three methods applied to all three final models, on outer test observations. **Boundary finalized in Blocks 07–09:** explain the fitted classifier conditional on the imputed and selected representation. Transform the intact raw observations once with the saved fold-local selector, then freeze these transformed values during perturbations. Numerical features retain their transformed scale internally (ALE reports original imputed units); a nominal one-hot group is represented by one atomic code, including an all-zero unknown state. Ordinal codes preserve declared order. No imputation is rerun during perturbations; unselected raw features may still have influenced the original imputation, and their irrelevance to the full pipeline is not claimed. Verify packed/unpacked probabilities against saved OOF predictions. All explanations are model behavior, not causal effects.
 
 ### PFI
 
@@ -46,11 +46,13 @@ All three methods applied to all three final models, on outer test observations.
 
 ### SHAP
 
-PermutationExplainer, predict_proba for all classes, identity link, up to 50 outer-training background observations, all outer-test observations, 10 full permutation cycles (initial budget 10 × (2p + 1) evaluations, where p is the number of explained features). Original-feature masking, valid nominal levels, deterministic fold seeds. Check local additivity. Global mean absolute attribution over observations and class outputs; separately report each output and each true-class subgroup. Mixed-type masking compatibility and runtime require pilot verification.
+PermutationExplainer, predict_proba for all classes, identity link, up to 50 outer-training background observations, all outer-test observations, 10 full permutation cycles (initial budget 10 × (2p + 1) evaluations, where p is the number of explained features). Original-feature masking, valid nominal levels, deterministic fold seeds. Check local additivity. Global mean absolute attribution over observations and class outputs; separately report each output and each true-class subgroup. Use a numeric compact representation with atomic nominal codes and an independent empirical masker. Save actual background row positions and additivity residuals; probability reconstruction tolerance is 1e-5. Marginal masking may create implausible combinations across variables. Synthetic pilot passed; clinical runtime remains pending.
 
 ### ALE
 
-First-order ALE of class probabilities (Alibi candidate implementation), numeric and suitable ordinal features, initial five training-quantile intervals, minimum five external observations per interval, merge or mark unsupported intervals. Center using empirical support; compare only shared support in original units, using a common grid and consistent centering reference for cross-curve distances. No extrapolation. Compute all eligible features; display up to five selected by selection frequency then global SHAP importance (exploratory). Exact sparse-bin, ordinal and grid rules require Block 09 tests. If the library cannot meet the protocol, document an explicit implementation change before full execution.
+First-order ALE of class probabilities, implemented directly with NumPy/Pandas rather than Alibi (unavailable in the development environment). Numeric grids use unique training quantiles (initially five intervals); restrict held-out observations to the training range, merge the least-supported interval with its right neighbor (left if last) until each contains at least five observations; require at least two remaining intervals. Otherwise record unavailable support. Use local mean differences of class probabilities at interval endpoints, accumulate, linearly interpolate and center against the supported external observations. Ordinal ALE uses contiguous training-observed levels with at least five external observations each, averaging adjacent-level differences over observations at either endpoint; gaps or insufficient levels are recorded as unavailable. Nominal features are not eligible. Record support counts, original numeric units or declared ordinal ranks and level mapping. Compare curves only on shared support, using a common grid and consistent centering reference (Block 10). No extrapolation. Compute all eligible features; display up to five selected by selection frequency then global SHAP importance (exploratory). These are explicitly specified finite-difference conventions, not a claim of numerical identity with Alibi.
+
+XAI runs are separate from predictive runs, verify source hashes and split membership, recover trusted local Joblib pipelines without refitting, and have independent manifests. Preserve absent features as missing, not zero. PFI and SHAP fold summaries use selected folds only; `class_index=-1` denotes global output, and SHAP `true_class_index=-1` denotes all test participants. Full mode keeps Parquet and the original numerical budgets.
 
 ## 9. Agreement and stability
 
@@ -69,14 +71,14 @@ Unique run ID, no overwrite; YAML resolved config; audit JSON/CSV; splits Parque
 - [ ] Audit actual input and confirm independent participant rows.
 - [ ] Freeze clinical exclusions, target provenance and feature schema.
 - [x] Resolve univariate test rules and selection edge cases (Block 03; synthetic tests).
-- [ ] Resolve XAI explanation boundary and sparse ALE rules.
+- [x] Resolve XAI explanation boundary and sparse ALE rules (Blocks 07–09).
 - [ ] Pilot runtime and library compatibility; lock actual versions.
 - [ ] Freeze final configuration and record deviations before official run.
 
 Block 00 establishes repository and configuration validation only. No full run is permitted until the relevant operational decisions are recorded.
 
 ### Block 02 operational addendum
-Training-only removal of predictors with zero or one distinct observed value precedes imputation. Nominal variables use type-preserving tokens and unknown categories map to all-zero dummy groups. Ordinal variables use declared zero-based ranks, mode imputation and no scaling. The transformer exposes original-to-encoded feature groups and inverse numerical scaling. The synthetic holdout is a software test only; official nested CV remains unchanged. The explanation boundary is not yet frozen.
+Training-only removal of predictors with zero or one distinct observed value precedes imputation. Nominal variables use type-preserving tokens and unknown categories map to all-zero dummy groups. Ordinal variables use declared zero-based ranks, mode imputation and no scaling. The transformer exposes original-to-encoded feature groups and inverse numerical scaling. The synthetic holdout is a software test only; official nested CV remains unchanged. The explanation boundary was subsequently frozen in Section 8.
 
 ### Block 04 operational addendum
 All split indices refer to original loaded row positions, zero-based. Outer
@@ -105,3 +107,5 @@ Fold summaries use sample SD; pooled OOF estimates are separate. OOF rows are
 encoded using the class order in classes.json. Debug-only CSV persistence is
 explicitly opt-in; full mode always requires Parquet. Partial failed runs are
 marked failed and must not enter scientific analysis. No clinical data tested.
+
+Blocks 07–09 numerical robustness: if ANOVA produces a nonfinite statistic or p-value, or a negative F from roundoff, fall back to the predefined Kruskal–Wallis test. No screening thresholds changed.

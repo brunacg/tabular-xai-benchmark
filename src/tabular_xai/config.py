@@ -73,3 +73,10 @@ def validate_config(config: Any, *, require_input: bool = True) -> None:
     draws = fs.get("categorical_permutations", 9999)
     require(type(draws) is int and draws >= 1, "Invalid categorical_permutations")
     require(fs.get("empty_policy") == "error", "Selection must fail explicitly when empty")
+
+    xai = config["explainability"]
+    for method, key, minimum in (("pfi", "repeats", 1), ("shap", "background_size", 1), ("shap", "permutation_cycles", 1), ("ale", "initial_bins", 2), ("ale", "min_bin_count", 1)):
+        value = xai[method].get(key)
+        require(type(value) is int and value >= minimum, f"Invalid explainability.{method}.{key}")
+    require(xai["pfi"].get("global_scoring") == "balanced_accuracy" and xai["pfi"].get("class_scoring") == "recall", "Invalid PFI scoring")
+    require(xai["shap"].get("link") == "identity", "SHAP requires identity link")

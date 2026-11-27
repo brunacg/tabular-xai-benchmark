@@ -150,3 +150,17 @@ prediction codes and probability columns to original labels. Joblib files contai
 fitted preprocessing (including KNN donor records); keep them private and load
 only artifacts you trust. Keep any custom output directory outside the public
 repository or explicitly ignored. Do not commit executed private notebooks.
+
+## Blocks 07–09: held-out explanations
+
+Install `python -m pip install -e ".[dev,data,preprocessing,selection,models,predictive,xai]"`. Generate synthetic data and run the predictive experiment as above. Copy the exact directory printed by the predictive command:
+
+```bash
+python -m tabular_xai --explain-run results/<predictive-run-id> --methods pfi shap ale
+```
+
+Run one method alone by specifying `--methods pfi`, `--methods shap` or `--methods ale`. Optionally use `--dataset-path` for a relocated, byte-identical input dataset. The run verifies hashes, reconstructed split membership and OOF probabilities; it does not retrain or modify the source. **Only load trusted local Joblib artifacts.** Use a compatible environment with the same dependency versions. Results are stored separately under `results/xai/<run-id>/`.
+
+The explanation boundary is the imputed and selected representation, not the full raw-input pipeline. Original nominal groups are atomic features. SHAP uses probability outputs and training-only empirical backgrounds. ALE uses explicit finite differences (no Alibi dependency), with training quantile grids and external support checks; ordinal ranks are mapped by the stored feature metadata. See the protocol for conventions and limitations.
+
+Outputs: `pfi.{parquet,csv}`, `pfi_summary.csv`, per-fold repetition tables; `shap.{parquet,csv}`, `shap_summary.csv`, per-fold `shap_values.npz` and `shap_metadata.json`; `ale.{parquet,csv}`, `ale_support.{parquet,csv}`; feature metadata, environment and manifest. CSV is allowed only for debug. `class_index=-1` denotes global importance; `true_class_index=-1` denotes all test observations. Fold summaries condition on selection; absent variables are not assigned zero. Keep all artifacts private. Notebooks 07–09 can be used independently by supplying the predictive run path.

@@ -9,9 +9,9 @@
 | 04 | Nested validation | Implemented (synthetic tests; Parquet round-trip pending) |
 | 05 | Models and search | Implemented (synthetic tests) |
 | 06 | Predictive experiment | Implemented (synthetic CSV integration; Parquet pending) |
-| 07 | PFI | Planned |
-| 08 | SHAP | Planned |
-| 09 | ALE | Planned |
+| 07 | PFI | Implemented (synthetic integration; Parquet pending) |
+| 08 | SHAP | Implemented (synthetic integration; Parquet pending) |
+| 09 | ALE | Implemented (synthetic integration; Parquet pending) |
 | 10 | Agreement and stability | Planned |
 | 11 | Statistical analysis | Planned |
 | 12 | Figures and tables | Planned |
