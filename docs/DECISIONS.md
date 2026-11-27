@@ -15,3 +15,9 @@
 - Explicit feature roles override inference; explicit numeric lists require complete role assignments. Numeric-coded categories must be declared.
 - Missing target and insufficient class support fail before training; duplicate profiles are flagged without deletion. Declared composite IDs must be unique and nonmissing; grouped CV is outside scope.
 - Audit is descriptive only, private and separate from future training runs. No full-data statistics are used to fit transformations or select features.
+
+## Block 02
+- Remove all-missing and single-observed-level predictors using training rows only, before imputation. Missingness alone is not encoded as a predictor.
+- Use dense encoded DataFrames and opaque fold-local feature names with explicit original-column mapping. Nominal scalar values are type-tagged to avoid collisions; ties in mode imputation follow the estimator's deterministic ordering. Unknown nominal categories are all-zero groups. Ordinal levels follow the declared order (zero-based ranks), mode imputation in rank space, no additional scaling.
+- Numeric inverse transformation restores units of imputed values, not missingness. XAI boundary remains unresolved until feature selection is implemented.
+- Synthetic advanced fixture uses known nonlinear and interaction terms, correlated features, missingness and constant columns. Unknown test categories are exercised by a controlled unit test, not injected into the random dataset.

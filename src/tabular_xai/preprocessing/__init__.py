@@ -1,1 +1,4 @@
-"""Reserved for preprocessing implementation in subsequent blocks."""
+"""Fold-local preprocessing."""
+from .pipeline import TabularPreprocessor
+
+__all__ = ['TabularPreprocessor']

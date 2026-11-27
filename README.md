@@ -93,3 +93,10 @@ Each audit writes a fresh private directory under `results/<run_id>/audit/` with
 `summary.json`, `schema.json`, `columns.csv`, and `classes.csv`.
 Keep output root under the ignored `results/` directory. Copy the notebook to
 `notebooks/01_data_audit.local.ipynb` before execution; do not commit clinical outputs.
+
+## Block 02 — Preprocessing
+
+Install with `python -m pip install -e ".[dev,data,preprocessing]"`.
+Generate the advanced synthetic fixture with `python scripts/generate_synthetic_data.py --advanced` and open `notebooks/02_preprocessing.ipynb`. The notebook uses a synthetic stratified holdout only; it is not the official nested experiment.
+
+`TabularPreprocessor(schema, settings)` implements `fit`, `transform`, `fit_transform`, `get_feature_names_out`, and `inverse_numeric`. Pass only `frame[schema.features]`. Fit inside each training split, never on the complete dataset. The output is a dense DataFrame with stable fold-local names; `feature_mapping_` maps original columns to encoded columns, `category_tokens_` records nominal levels, and `dropped_features_` records training-only exclusions. Mapping IDs can differ across folds; compare original feature names, not encoded IDs. Unknown nominal levels become all-zero groups. Ordinal ranks use declared order and mode imputation (no scaling). Numeric inverse transformation restores units, not original missingness.

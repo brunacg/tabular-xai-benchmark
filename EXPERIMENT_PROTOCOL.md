@@ -74,3 +74,6 @@ Unique run ID, no overwrite; YAML resolved config; audit JSON/CSV; splits Parque
 - [ ] Freeze final configuration and record deviations before official run.
 
 Block 00 establishes repository and configuration validation only. No full run is permitted until the relevant operational decisions are recorded.
+
+### Block 02 operational addendum
+Training-only removal of predictors with zero or one distinct observed value precedes imputation. Nominal variables use type-preserving tokens and unknown categories map to all-zero dummy groups. Ordinal variables use declared zero-based ranks, mode imputation and no scaling. The transformer exposes original-to-encoded feature groups and inverse numerical scaling. The synthetic holdout is a software test only; official nested CV remains unchanged. The explanation boundary is not yet frozen.
