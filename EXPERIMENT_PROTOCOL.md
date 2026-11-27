@@ -88,3 +88,7 @@ inner training set, then transform its validation set; prepared matrices may be
 reused for candidate models within that outer fold, not across runs. Final outer
 refit occurs only after search. Split files are private and bound to the exact
 input-file SHA-256. The synthetic debug notebook is not an official run.
+
+### Block 05 operational decisions
+
+Search uses unweighted mean inner-fold balanced accuracy. Grid candidates are evaluated in ParameterGrid order; ties choose the first evaluated candidate. XGBoost uses serial seeded Optuna TPE, no pruning or early stopping, with the configured trial budget. Each candidate uses the same deterministic per-inner-fold model seed. Class weighting is calculated only from inner training labels; final fitting will recalculate it on outer training labels. Binary XGBoost uses binary:logistic; multiclass uses multi:softprob. Original labels are encoded internally and decoded on prediction. Search failures propagate rather than silently dropping candidates. Prepared training matrices are copied on fit; no outer test data enter the search API. For scikit-learn >=1.8 the elastic-net penalty is inferred from l1_ratio; older versions receive penalty=elasticnet.

@@ -39,3 +39,10 @@
 - Validate exhaustive disjoint partitions, class presence, and one-time held-out coverage at both levels.
 - Reuse fitted inner transformations only within an explicit outer-fold preparation call; no disk cache or cross-run reuse. Callers must not mutate matrices.
 - Persist membership as Parquet and metadata with dataset SHA-256; no overwrite. Parquet round-trip requires local PyArrow testing.
+
+## Block 05
+
+- Preserve configured grid and TPE search spaces; first candidate wins exact score ties.
+- Use serial TPE and deterministic fold seeds; no pruning or early stopping.
+- Encode labels internally and validate probability order; compute sample weights only on training labels.
+- Fail fast on invalid candidate fits; no hidden fallback. Outer refit and run persistence deferred to Block 06.

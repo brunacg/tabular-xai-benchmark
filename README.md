@@ -123,3 +123,7 @@ membership and JSON metadata to a new directory; `read_plan` verifies the input
 hash and partition integrity. Supply the hash of the exact loaded input file.
 No persistent transform cache or model search is implemented yet. Do not publish
 split indices or transformed matrices for private data. Parquet requires PyArrow.
+
+## Block 05 — Models and optimization
+
+Install `python -m pip install -e ".[dev,data,preprocessing,selection,models]"`. Generate the advanced synthetic dataset and run `notebooks/05_models_and_optimization.ipynb`. `search_model` accepts only prepared inner folds and returns best parameters, mean balanced accuracy and all candidate scores; `history_frame` converts the history to a CSV-ready table. `TabularClassifier` supports binary and multiclass original labels and `aligned_probabilities` explicitly reorders probability columns. Outer refitting and artifact persistence belong to Block 06.
