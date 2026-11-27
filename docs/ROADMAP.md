@@ -3,7 +3,7 @@
 | Block | Scope | Status |
 |---|---|---|
 | 00 | Repository setup and configuration | Implemented |
-| 01 | Input loading, schema and audit | Planned |
+| 01 | Input loading, schema and audit | Implemented (CSV tested; Parquet pending local dependency) |
 | 02 | Preprocessing | Planned |
 | 03 | Feature selection | Planned |
 | 04 | Nested validation | Planned |

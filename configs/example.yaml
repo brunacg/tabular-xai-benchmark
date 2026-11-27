@@ -9,6 +9,8 @@ dataset:
   categorical_columns: []
   ordinal_columns: {}
   numeric_columns: auto
+  csv_separator: ","
+  csv_encoding: utf-8-sig
 validation:
   outer_folds: 10
   inner_folds: 10

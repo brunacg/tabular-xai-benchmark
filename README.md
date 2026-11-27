@@ -70,3 +70,26 @@ See [roadmap](docs/ROADMAP.md) and [decision log](docs/DECISIONS.md). The first 
 ## License
 
 License selection is pending author approval. No open-source license is granted by this draft repository.
+
+## Block 01 — Input and audit
+
+Install `python -m pip install -e ".[dev,data]"` from the repository root.
+For a synthetic smoke test, run `python scripts/generate_synthetic_data.py` once, then
+`python -m tabular_xai --config configs/example.yaml --audit`.
+For private data, copy `configs/default.yaml` to `configs/local.yaml`, set the dataset path and target, explicitly declare identifiers, exclusions, categorical columns and ordered ordinal levels, then run
+`python -m tabular_xai --config configs/local.yaml --audit`.
+Relative paths are interpreted from the working directory (use the repository root).
+CSV separator and encoding are configurable. Pandas default CSV missing tokens apply;
+review coded missing values and numeric-coded categories before training.
+When numeric_columns is `auto`, unassigned numeric columns are numerical and
+unassigned string/bool columns categorical. With an explicit numeric list, every
+column must have a declared role. No automatic clinical exclusions or row deletions.
+The audit checks class counts for nested stratification, rejects missing targets,
+invalid ordinal levels, infinite numeric values and duplicate/missing declared IDs.
+Duplicate rows/profiles are flagged for review, not automatically removed. Grouped
+or repeated-measures CV is not supported. Audit summaries are descriptive and must
+not be used for data-driven feature selection before CV.
+Each audit writes a fresh private directory under `results/<run_id>/audit/` with
+`summary.json`, `schema.json`, `columns.csv`, and `classes.csv`.
+Keep output root under the ignored `results/` directory. Copy the notebook to
+`notebooks/01_data_audit.local.ipynb` before execution; do not commit clinical outputs.

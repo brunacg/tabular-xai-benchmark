@@ -1,4 +1,4 @@
-"""Block 00 CLI: configuration validation only."""
+"""Configuration validation and private data audit."""
 import argparse
 from .config import ConfigError, load_config
 
@@ -7,12 +7,23 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Validate a tabular XAI experiment configuration")
     parser.add_argument("--config", required=True)
     parser.add_argument("--template", action="store_true", help="Allow unset dataset path and target")
+    parser.add_argument("--audit", action="store_true", help="Write a private descriptive audit")
     args = parser.parse_args()
+    if args.audit and args.template:
+        parser.error("--audit and --template are incompatible")
     try:
         config = load_config(args.config, require_input=not args.template)
     except ConfigError as exc:
         parser.error(str(exc))
-    print(f"Configuration valid ({config['mode']} mode). Block 00 only; no data loaded or training performed.")
+    if args.audit:
+        from .data import write_audit, DataError
+        try:
+            destination = write_audit(config)
+        except (DataError, OSError, ValueError, ImportError) as exc:
+            parser.error(str(exc))
+        print(f"Private audit written to {destination}")
+    else:
+        print(f"Configuration valid ({config['mode']} mode). No data loaded or training performed.")
     return 0
 
 

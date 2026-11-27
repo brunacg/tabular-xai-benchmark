@@ -29,3 +29,6 @@ results/*
 *.zip
 *.log
 article/private/
+# Executed notebooks may contain confidential output.
+notebooks/*local*.ipynb
+notebooks/*private*.ipynb
