@@ -123,3 +123,13 @@ def test_invalid_anova_falls_back(monkeypatch):
     monkeypatch.setattr(st.stats,'f_oneway',lambda *a,**k: SimpleNamespace(statistic=-1e-16,pvalue=np.nan))
     r=st.numeric_test(np.tile(np.arange(5.),2),np.repeat([0,1],5))
     assert r['test']=='kruskal_wallis' and r['p_value']==1
+
+
+def test_ale_inverse_scaling_collapsed_grid():
+    class CollapsedSpace(LinearSpace):
+        def original_units(self,name,values):
+            return np.full_like(values, 1e16)
+    x=pd.DataFrame({'x':np.linspace(0,1,101),'noise':np.linspace(0,1,101)})
+    rows,support=first_order_ale(CollapsedSpace(),x,x,5,5)
+    assert rows.empty
+    assert support.status.eq('invalid_original_grid_or_effect').all()

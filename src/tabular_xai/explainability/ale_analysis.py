@@ -51,6 +51,11 @@ def first_order_ale(space, train, test, initial_bins=5, min_bin_count=5):
         center=np.array([np.interp(x,grid,curve[:,c]).mean() for c in range(len(space.classes))])
         curve-=center
         original=space.original_units(name,grid)
+        # Inverse scaling can collapse distinct standardized knots in float64.
+        # Do not silently average effects or invent original coordinates.
+        if not np.isfinite(original).all() or not np.isfinite(curve).all() or not (np.diff(original)>0).all():
+            support.append(dict(feature=name,status='invalid_original_grid_or_effect',n_total=len(test),n_used=len(x)))
+            continue
         for i,g in enumerate(original):
             for c in range(len(space.classes)):
                 rows.append(dict(feature=name,class_index=c,grid_index=i,feature_value=float(g),effect=float(curve[i,c]),local_count=int(local_counts[i]),kind='ordinal' if ordinal else 'numeric'))

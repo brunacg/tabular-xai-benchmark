@@ -8,6 +8,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from sklearn.metrics import confusion_matrix, roc_curve, precision_recall_curve, roc_auc_score, average_precision_score
 from ..analysis.runner import _verify
+from ..analysis.ale_comparison import curve_issue
 from ..data.loader import sha256_file
 from ..config import load_config
 from ..experiment.artifacts import new_run, write_json
@@ -63,6 +64,10 @@ def run_visualization(predictive_run,xai_run,analysis_run):
     try:
         write_json(dest/'environment.json',environment()); write_json(dest/'classes.json',classes)
         g=csv(pred,'summary_global'); c=csv(pred,'summary_class'); oof=read(pred,'predictions'); freq=csv(analysis,'selection_frequency'); agr=csv(analysis,'rank_agreement_summary'); stability=csv(analysis,'rank_stability_summary'); imp=csv(analysis,'importance_stability'); ale=read(xai,'ale')
+        # Legacy XAI runs may contain invalid original-scale grids.
+        if not ale.empty:
+            valid=[g for _,g in ale.groupby(['model','outer_fold','feature','class_index']) if curve_issue(g)=='ok']
+            ale=pd.concat(valid,ignore_index=True) if valid else ale.iloc[:0].copy()
         for root,names in [(pred,['summary_global','summary_class','pooled_global','pooled_class']),(analysis,['selection_frequency','rank_agreement_summary','rank_stability_summary','importance_stability','ale_agreement_summary','ale_stability_summary','friedman','wilcoxon_holm'])]:
             for name in names: write_table(csv(root,name),tables/name)
         wide=g.assign(display=g.apply(lambda r:f"{r['mean']:.3f} ± {r['std']:.3f}",axis=1)).pivot(index='metric',columns='model',values='display').reset_index(); write_table(wide,tables/'performance_compact')

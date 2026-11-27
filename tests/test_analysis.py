@@ -53,3 +53,16 @@ def test_rank_scopes():
     assert len(a.query('true_class_index==0'))==2
     assert a.query('true_class_index==0').method_a.eq('shap').all()
     assert b.spearman.eq(1).all()
+
+
+@pytest.mark.parametrize('bad,reason', [
+    (curve([0,0,1],[0,.1,.2]),'duplicate_original_coordinates'),
+    (curve([0,1,2],[0,np.nan,.2]),'nonfinite_curve'),
+    (curve([0,2,1],[0,.1,.2]).assign(grid_index=[0,1,2]),'nonmonotonic_original_coordinates'),
+])
+def test_ale_invalid_curve_is_reported(bad,reason):
+    result=compare_curves(curve([0,1,2],[0,.1,.2]),bad)
+    assert result['status']=='invalid_curve'
+    assert result['curve_issue_b']==reason
+    assert np.isnan(result['rmse'])
+    assert result['n_grid']==0

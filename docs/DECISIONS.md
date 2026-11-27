@@ -88,3 +88,6 @@ Force `dtype=object` in the nominal DataFrame constructor, not just the underlyi
 - ALE shortlist uses eligible curves, selection frequency, global SHAP and lexical tie-break; curves retain native support. No extrapolation or pooled ALE centering is introduced.
 - SHAP distribution uses deterministic jitter in fold zero; numeric/ordinal values are colored within feature when available, nominal values gray. New private NPZ artifacts retain compact feature values; legacy runs remain readable. Waterfall uses lowest row position and predicted output.
 - Workflow runs stages sequentially, preserves separate manifests and records installed environment with pip freeze. No automatic resume, portable hash lock or release publication. Official full run and Parquet integration require local/CI validation.
+
+### ALE original-grid robustness hotfix
+Distinct standardized quantile knots may collapse after inverse scaling in finite precision. Invalid original-scale curves (duplicate/nonmonotone coordinates or nonfinite effects) are not averaged or repaired. New XAI runs record unavailable support; legacy runs retain invalid comparisons with NaN distances and explicit issue codes. Visualization excludes invalid curves. No selection thresholds or predictive settings change.
